@@ -7,9 +7,9 @@
 ```
 data/
 ├── raw/                 # 原始抓取数据，保持不动
-├── train/  rat/  ox/ ... # 1200 张
-├── val/    rat/  ox/ ... # 150 张
-├── test/   rat/  ox/ ... # 150 张
+├── train/  rat/  ox/ ... # 2400 张
+├── val/    rat/  ox/ ... # 300 张
+├── test/   rat/  ox/ ... # 300 张
 └── split.json           # 划分清单（唯一口径，禁止各人重划）
 ```
 
@@ -17,37 +17,51 @@ data/
 
 | id | 目录名 | 中文 | 目标数量 |
 | --- | --- | --- | --- |
-| 0 | rat | 鼠 | 125 |
-| 1 | ox | 牛 | 125 |
-| 2 | tiger | 虎 | 125 |
-| 3 | rabbit | 兔 | 125 |
-| 4 | dragon | 龙 | 125 |
-| 5 | snake | 蛇 | 125 |
-| 6 | horse | 马 | 125 |
-| 7 | goat | 羊 | 125 |
-| 8 | monkey | 猴 | 125 |
-| 9 | rooster | 鸡 | 125 |
-| 10 | dog | 狗 | 125 |
-| 11 | pig | 猪 | 125 |
+| 0 | rat | 鼠 | 250 |
+| 1 | ox | 牛 | 250 |
+| 2 | tiger | 虎 | 250 |
+| 3 | rabbit | 兔 | 250 |
+| 4 | dragon | 龙 | 250 |
+| 5 | snake | 蛇 | 250 |
+| 6 | horse | 马 | 250 |
+| 7 | goat | 羊 | 250 |
+| 8 | monkey | 猴 | 250 |
+| 9 | rooster | 鸡 | 250 |
+| 10 | dog | 狗 | 250 |
+| 11 | pig | 猪 | 250 |
 
-合计 1500 张（8:1:1 → 训练 1200 / 验证 150 / 测试 150）。
+合计 3000 张（8:1:1 → 训练 2400 / 验证 300 / 测试 300），每类 250 张。
 
 ## split.json 格式
 
 ```json
 {
+  "version": 1,
   "seed": 42,
+  "per_class": 250,
   "classes": ["rat", "ox", "..."],
-  "train": [{"path": "train/rat/0001.jpg", "label": 0}],
-  "val":   [{"path": "val/rat/0001.jpg", "label": 0}],
-  "test":  [{"path": "test/rat/0001.jpg", "label": 0}]
+  "counts": {"train": 2400, "val": 300, "test": 300},
+  "split": {
+    "train": [{"path": "train/rat/rat_0001.jpg", "label": 0, "class": "rat"}],
+    "val":   [{"path": "val/rat/rat_0001.jpg", "label": 0, "class": "rat"}],
+    "test":  [{"path": "test/rat/rat_0001.jpg", "label": 0, "class": "rat"}]
+  },
+  "sha256": "1096b712…",
+  "created_at": "2026-12-11 13:15:20"
 }
 ```
 
+`path` 相对 `data/` 目录。`sha256` 对 `split` 排序后计算，任何人改动划分都会对不上，用来证明"没有重划"。
+
 ## 采集与合规（B 在报告“四.2 数据方案”里要写清）
 
-1. 来源清单：每条来源记录 URL、抓取日期、许可说明；
-2. 去重：感知哈希（pHash）阈值 6，重复图只留一张；
-3. 清洗标准：剔除多主体、明显卡通/插画混入、带大面积水印、分辨率 < 128px；
-4. 人工抽检 100 张，抽检记录写在 `data/qa_sample.csv`；
-5. 只用于课程作业，不再分发原始图片。
+1. **主数据**：Kaggle elderyouth/chinese-zodiac-signs（12 类 8508 张，Udacity AI Track 练习赛同款）。
+   来源清单见 data/sources.csv，报告按 GB/T 7714 引用数据集主页；
+2. **补充**：按类中英关键词自查采集（scripts/crawl.py），补稀缺类与写实样本，
+   每条记录 URL、站点、抓取日期；
+3. 去重：MD5 精确去重 + 感知哈希（pHash）阈值 6，重复图只留分辨率最高的一张；
+4. 清洗：剔除多主体、纯色占位卡、白底截图/文字卡片（近白像素 >62%）、大面积水印、
+   分辨率 < 128px；水印另跑 watermark.py 打分，只人工复核前 8%；
+5. 人工抽检 100 张，记录写 data/qa_sample.csv；
+6. 每类取 250 张入库（不足则全取），8:1:1 分层划分，seed=42 定版后不改；
+7. 只用于课程作业，不再分发原始图片。
