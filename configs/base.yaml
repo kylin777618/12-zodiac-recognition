@@ -9,8 +9,8 @@ data:
   # 目录名（也是代码里的类别顺序，不要改顺序）
   classes: [rat, ox, tiger, rabbit, dragon, snake, horse, goat, monkey, rooster, dog, pig]
   classes_zh: [鼠, 牛, 虎, 兔, 龙, 蛇, 马, 羊, 猴, 鸡, 狗, 猪]
-  per_class: 125
-  splits: {train: 1200, val: 150, test: 150}   # 8:1:1 分层抽样
+  per_class: 250
+  splits: {train: 2400, val: 300, test: 300}   # 8:1:1 分层抽样
   split_file: data/split.json
   img_size: 224
   num_workers: 4
