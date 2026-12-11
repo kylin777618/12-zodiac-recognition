@@ -65,3 +65,29 @@ data/
 5. 人工抽检 100 张，记录写 data/qa_sample.csv；
 6. 每类取 250 张入库（不足则全取），8:1:1 分层划分，seed=42 定版后不改；
 7. 只用于课程作业，不再分发原始图片。
+
+## 数据分发与放置（队友与助教看这里）
+
+数据集**不入库**（771 MB，超过 GitHub 单文件 100 MB 限制），按下面两种方式获取：
+
+1. **群文件 / 网盘**：下载 zodiac_data_3000.zip（771 MB）；
+2. **GitHub Releases**：仓库右侧 Releases → dataset-v1 → 下载附件（推荐给助教）。
+
+放置方法：
+
+`
+解压 zodiac_data_3000.zip
+得到 train/ val/ test/ 三个文件夹（每类 200/25/25，共 3000 张）
+把它们放到仓库根目录的 data/ 下，与 split.json 同级
+`
+
+验证：
+
+`ash
+python -m src.data
+# 应打印：总数 3000 张 {'train': 2400, 'val': 300, 'test': 300}
+#         每类 200/25/25，以及一个 (32, 3, 224, 224) 的 batch
+`
+
+> 只放 split.json 不放图片时，python -m src.data 会报“找不到图片”，
+> 因为 split.json 只是路径清单，不含图片本身。
