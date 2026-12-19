@@ -28,6 +28,9 @@ def main() -> int:
     print(f"| 操作系统 | {platform.platform()} |")
     print(f"| 处理器 | {platform.processor() or 'unknown'} |")
 
+    nvidia = shutil.which("nvidia-smi")
+    nvidia_gpu = _run([nvidia, "--query-gpu=name,memory.total", "--format=csv,noheader"]) if nvidia else "not found"
+
     try:
         import torch
 
@@ -36,8 +39,10 @@ def main() -> int:
         if torch.cuda.is_available():
             print(f"| GPU | {torch.cuda.get_device_name(0)} |")
             print(f"| 显存(GB) | {torch.cuda.get_device_properties(0).total_memory / 1024**3:.1f} |")
+        elif nvidia and nvidia_gpu != "not found":
+            print(f"| GPU | {nvidia_gpu}（nvidia-smi 检测到，但当前 PyTorch 未启用 CUDA） |")
         else:
-            print("| GPU | 无（CPU 训练，epoch 数需下调） |")
+            print("| GPU | 无（CPU 训练） |")
     except Exception:  # noqa: BLE001
         print("| PyTorch | 未安装 |")
 
@@ -48,7 +53,6 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         print("| torchvision | 未安装 |")
 
-    nvidia = shutil.which("nvidia-smi")
     print(f"| nvidia-smi | {_run([nvidia, '--query-gpu=driver_version', '--format=csv,noheader']) if nvidia else 'not found'} |")
     return 0
 

@@ -8,6 +8,7 @@
 
 | 文件 | 模型 | 参数/阶段 | 验证 Acc | 测试 Acc | macro F1 | SHA256 |
 | --- | --- | --- | ---: | ---: | ---: | --- |
+| `baseline_cnn_best.pth` | 自建 4 层 CNN | full（早停于第 20 轮，最佳第 15 轮） | 42.00% | 43.67% | 42.80% | `9fdf0b9bc85bcb5644724a726046170d5e49c242f4838c6865a36eeef8628828` |
 | `vgg16_best.pth` | VGG16 迁移 | head，第 1 轮 | 87.00% | 86.33% | 86.24% | `ac95f72348484369bf95279ee28b2b8cc20fa1ab011eba8600cdc1bbddd8e6bb` |
 | `resnet50_best.pth` | ResNet50 迁移 | finetune，第 2 轮 | 92.33% | 91.33% | 91.35% | `7ad33a919376336c7716a11823a1ac5a6edfefb270dc2c88d55ad148a59954db` |
 
@@ -15,12 +16,24 @@
 
 ## 自建基线
 
-`baseline_cnn_best.pth` 属于成员 C 的交付物，目前待补；训练完成后会加入同一个 Release。
+`baseline_cnn_best.pth` 已加入 Release `models-v1`。加载方式：
 
-## 验证两个迁移权重
+```python
+import torch
+from src.models import build_model
+
+checkpoint = torch.load("models/baseline_cnn_best.pth", map_location="cpu", weights_only=False)
+model = build_model("baseline_cnn", num_classes=12, pretrained=False)
+model.load_state_dict(checkpoint["state_dict"])
+```
+
+基线结构、训练设置与结果见 [成员 C 报告稿](../docs/成员C_报告稿.md)。
+
+## 验证权重
 
 ```bash
 python scripts/check_member_d_weights.py
+python scripts/check_baseline_weight.py
 ```
 
-应输出两个模型“权重加载及推理通过”，并核对上表中的验证/测试指标。
+应依次输出两个迁移模型和基线的“权重加载及推理通过”，并核对上表中的验证/测试指标。

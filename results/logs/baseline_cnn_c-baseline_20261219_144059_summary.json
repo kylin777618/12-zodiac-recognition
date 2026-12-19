@@ -1,0 +1,14 @@
+{
+  "model": "baseline_cnn",
+  "best_epoch": 15,
+  "best_val_accuracy": 0.42,
+  "test_loss": 1.7612955602010092,
+  "test_accuracy": 0.43666666666666665,
+  "test_precision_macro": 0.44414075768914474,
+  "test_recall_macro": 0.4366666666666667,
+  "test_f1_macro": 0.42801720382928266,
+  "elapsed_seconds": 1480.9576211000003,
+  "device": "cpu",
+  "log": "results\\logs\\baseline_cnn_c-baseline_20261219_144059.jsonl",
+  "weights": "models\\baseline_cnn_best.pth"
+}
