@@ -34,11 +34,11 @@ python scripts/check_env.py                          # 生成《实验环境表�
 
 # 2) 数据（见 data/README.md，放到 data/train、data/val、data/test）
 python -m src.train --model baseline_cnn             # 需先按 data/README.md 放入数据
-python -m src.evaluate --weight models/baseline_cnn_best.pth   # E 负责实现后可用
-python -m src.app --weight models/resnet50_best.pth  # 最终识别模型；F 实现后可用（默认权重已设为该文件）
+python -m src.evaluate                               # 三模型各评一次，出图 5/6/7 与 results/模型对比.csv
+python -m src.app                                    # 演示程序，默认加载 models/resnet50_best.pth
 ```
 
-> 当前 `src/data.py`、`src/models.py`、`src/train.py`、`src/tune.py` 已实现；`src/evaluate.py` 与 `src/app.py` 仍是**带契约的占位实现**，调用会抛 `NotImplementedError`，每个文件头部写了负责人和验收标准。这是故意的：谁做谁讲，答辩时不能用别人的代码糊弄。
+> `src/` 下六个模块均已实现：`data.py`（B）、`models.py` / `train.py` / `tune.py`（C / D）、`evaluate.py`（E）、`app.py`（F）。演示程序默认加载最终识别模型 ResNet50，也可用 `--weight models/vgg16_best.pth` 换权重做现场对比。
 
 ## 目录结构
 
