@@ -13,9 +13,13 @@ models/*.pth
 models/*.pt
 models/*.pdparams
 models/*.onnx
+models/trials/
 results/logs/
+results/features/
 results/*.png
 results/*.csv
+.torch/
+member_c_result/
 
 # ---- 本地环境
 .env

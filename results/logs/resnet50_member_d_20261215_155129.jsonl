@@ -1,0 +1,2 @@
+{"epoch": 1, "stage": "head", "train_loss": 0.20669814770420392, "train_accuracy": 0.9358333333333333, "val_loss": 0.2661965274810791, "val_accuracy": 0.9033333333333333, "lr": 0.0, "epoch_seconds": 134.01790160000382, "elapsed_seconds": 134.01915590000863}
+{"epoch": 2, "stage": "finetune", "train_loss": 0.060629028764863806, "train_accuracy": 0.9879166666666667, "val_loss": 0.21447890828053157, "val_accuracy": 0.9233333333333333, "lr": 0.0, "epoch_seconds": 198.4274715000065, "elapsed_seconds": 198.42890449998959}
