@@ -6,9 +6,9 @@
 
 | 项目 | 现状 |
 | --- | --- |
-| 阶段 | 第 15 周：数据工程与 D 的迁移模型成果已合入 main；C 基线、E 评估、F Demo 待补 |
+| 阶段 | 第 15 周：数据工程、D 的迁移模型与 C 的自建 CNN 基线已合入 main；E 评估、F Demo 待补 |
 | 数据集 | 12 类 × 250 张 = 3000 张，`split.json` / 来源清单 / 抽检表已入库（图片获取见 [data/README.md](data/README.md)） |
-| 模型 | 3 个（2 个经典 CNN + 1 个自建基线）；VGG16 / ResNet50 权重与结果见 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1) |
+| 模型 | 3 个（2 个经典 CNN + 1 个自建基线）；三个模型的权重与结果见 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1) |
 | 答辩 | 第 14–16 周，每人 160–180 秒 |
 | 报告提交 | 第 16 周周五 22:00 前，`AI报告-8点班-XX组-12生肖识别.pdf` |
 
@@ -66,6 +66,8 @@ python -m src.app --weight models/vgg16_best.pth     # F 负责实现后可用
 - [模型对比总表](docs/模型对比总表.md) —— 答辩与报告共用的唯一数据源
 - [成员 D 交接说明](docs/成员D_交接说明.md) —— 两个迁移模型的参数、权重、日志与使用方式
 - [成员 D 报告稿](docs/成员D_报告稿.md) —— 报告"四.3 经典 CNN 迁移改进"初稿
+- [成员 C 报告稿](docs/成员C_报告稿.md) —— 报告"四.3 基线部分"与"五.1 实验环境"初稿
+- [实验环境表](results/环境表.md) —— `scripts/check_env.py` 生成的环境信息
 - [模型权重说明](models/README.md) —— 权重文件名、SHA256 与 Release 下载方式
 - [执行顺序](docs/执行顺序.md) —— 谁在第几步做什么，含"等数据时先干什么"
 - [进度计划](docs/进度计划.md) —— 四周倒排，含"抽到第 14 周答辩"的应急预案
