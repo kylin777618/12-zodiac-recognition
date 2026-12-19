@@ -2,6 +2,8 @@
 
 权重文件体积较大，不提交进 git 历史，统一通过 GitHub Releases 分发。下载后把 `.pth` 放到本目录（`models/`）即可。
 
+> **最终识别模型：`resnet50_best.pth`（ResNet50）**——验证 Acc 92.33%、测试 Acc 91.33%、macro F1 91.35%，为三个模型中最高；Demo/识别默认加载该权重。
+
 ## Release `models-v1`
 
 下载地址：<https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1>
