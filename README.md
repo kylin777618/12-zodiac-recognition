@@ -8,9 +8,21 @@
 | --- | --- |
 | 阶段 | 第 15 周：数据工程、D 的迁移模型与 C 的自建 CNN 基线已合入 main；E 评估、F Demo 待补 |
 | 数据集 | 12 类 × 250 张 = 3000 张，`split.json` / 来源清单 / 抽检表已入库（图片获取见 [data/README.md](data/README.md)） |
-| 模型 | 3 个（2 个经典 CNN + 1 个自建基线）；三个模型的权重与结果见 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1) |
+| 模型 | 3 个（2 个经典 CNN + 1 个自建基线）；**最终识别使用 ResNet50**（见下）；权重与结果见 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1) |
 | 答辩 | 第 14–16 周，每人 160–180 秒 |
 | 报告提交 | 第 16 周周五 22:00 前，`AI报告-8点班-XX组-12生肖识别.pdf` |
+
+## 最终识别模型
+
+本项目最终识别使用三个模型中验证/测试指标最好的 **ResNet50**（`models/resnet50_best.pth`）：
+
+| 模型 | 验证 Acc | 测试 Acc | macro F1 | 角色 |
+| --- | ---: | ---: | ---: | --- |
+| baseline_cnn | 42.00% | 43.67% | 42.80% | 自建基线 |
+| vgg16 | 87.00% | 86.33% | 86.24% | 迁移对比 |
+| **resnet50** | **92.33%** | **91.33%** | **91.35%** | **最终识别模型（Demo 默认权重）** |
+
+> 选型依据：在统一 `data/split.json` 下，ResNet50 的验证 Acc、测试 Acc 和 macro F1 均为三个模型中最高；因此最终识别与 Demo 统一使用 `models/resnet50_best.pth`，`baseline_cnn` 与 `vgg16` 保留作对比和消融。三个权重均见 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1)。
 
 ## 快速开始
 
@@ -23,7 +35,7 @@ python scripts/check_env.py                          # 生成《实验环境表�
 # 2) 数据（见 data/README.md，放到 data/train、data/val、data/test）
 python -m src.train --model baseline_cnn             # 需先按 data/README.md 放入数据
 python -m src.evaluate --weight models/baseline_cnn_best.pth   # E 负责实现后可用
-python -m src.app --weight models/vgg16_best.pth     # F 负责实现后可用
+python -m src.app --weight models/resnet50_best.pth  # 最终识别模型；F 实现后可用（默认权重已设为该文件）
 ```
 
 > 当前 `src/data.py`、`src/models.py`、`src/train.py`、`src/tune.py` 已实现；`src/evaluate.py` 与 `src/app.py` 仍是**带契约的占位实现**，调用会抛 `NotImplementedError`，每个文件头部写了负责人和验收标准。这是故意的：谁做谁讲，答辩时不能用别人的代码糊弄。
