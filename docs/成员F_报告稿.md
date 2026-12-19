@@ -52,7 +52,7 @@ python -m src.app --weight models/vgg16_best.pth --port 7861
 - **Top-1**：中文 + 拼音 + 置信度，例如"兔（tù）99.92%"；
 - **Top-3**：右侧条形图 + 一行文本，例如"兔 99.92% ｜ 狗 0.06% ｜ 羊 0.01%"；
 - **低置信度提示**：置信度 < 50% 时自动提示"这张图可能不属于这 12 类，或主体太小、背景太杂"，回答老师"置信度低怎么办"这一类问题；
-- **底部状态**：权重文件名、验证集最优准确率、设备（CPU/GPU）、单张耗时（ms），所有数字来自权重文件里的元信息，不是手写死的。
+- **底部状态**：权重文件名、验证集最优准确率、设备（CPU/GPU）、单张耗时（ms）。其中权重名与验证集最优准确率读自权重文件里的元信息，设备与耗时是运行时实际测量，都不是手写死的。
 
 界面按**白底黑字、字号 ≥24pt**设计（标题 34pt、正文 24pt），投影到教室后排可读；页脚注明"权重全部从本地加载，断网也能跑"。
 
@@ -60,7 +60,9 @@ python -m src.app --weight models/vgg16_best.pth --port 7861
 
 1. 权重只从本地 `models/` 读取，`build_model(..., pretrained=False)`，不会去下载 ImageNet 权重；
 2. 启动前把 Gradio 的匿名统计与 HuggingFace 在线检查关掉（`GRADIO_ANALYTICS_ENABLED=False`、`HF_HUB_OFFLINE=1`），避免教室断网时卡在启动阶段；
-3. 关闭 Gradio 的服务端渲染（`ssr_mode=False`），冷启动秒开，不会误报"localhost 不可访问"。
+3. 关闭 Gradio 的服务端渲染（`ssr_mode=False`），冷启动不等待前端编译，避免误报"localhost 不可访问"（实测默认启动日志只有三行信息，无报错）。
+
+**已验证到什么程度**：把 `HTTP_PROXY/HTTPS_PROXY/ALL_PROXY` 全指向一个不可用地址后再启动，服务仍正常起来并返回 200，说明启动与推理都不依赖外网；**真实拔掉网线这一条没有实测**，答辩前建议拔网线跑一遍再签字。
 
 ### 1.4 本次实测记录（CPU）
 
@@ -70,8 +72,8 @@ python -m src.app --weight models/vgg16_best.pth --port 7861
 | 权重 | `models/resnet50_best.pth`（验证集最优 92.33%，第 2 轮） |
 | 上传图 | `results/demo_example.png`（取自图 2 的兔样本） |
 | 输出 | 兔（tù）99.92% ｜ 狗（gǒu）0.06% ｜ 羊（yáng）0.01% |
-| 单张耗时 | 188 ms（CPU，含预处理） |
-| 换 VGG16 | 兔（tù）100.00%，同样正常出结果 |
+| 单张耗时 | 188 ms（CPU，含预处理，界面实测） |
+| 换 VGG16 | 离线推理同一张图为 兔（tù）100.00%；`--weight models/vgg16_best.pth` 启动实测正常（页面 200） |
 
 > ⚠️ 清楚说明一句：这张示例图取自**训练集**（图 2 的样本），所以置信度接近 100% 属正常现象。
 > 报告图 8 只用于展示界面与输出结构；如果想让演示更有说服力，改用一张手机拍的生肖玩偶/剪纸照片，
@@ -81,7 +83,7 @@ python -m src.app --weight models/vgg16_best.pth --port 7861
 
 ## 2. 图 8：Demo 界面截图
 
-- 文件：`results/fig8_demo.png`（1440×1050 视口，2 倍缩放导出）；
+- 文件：`results/fig8_demo.png`（2880×2358 像素，1440×1050 视口 ×2 倍缩放，整页截图）；
 - 正文引用写法："图 8 演示程序界面：上传图片后给出 Top-1 类别、置信度与 Top-3 候选"；
 - 需要重截时的流程：启动 `python -m src.app` → 浏览器上传一张图 → 结果出来后截浏览器窗口（不要截整个桌面，避免把任务栏和聊天窗口带进报告）。
 
@@ -152,10 +154,10 @@ custom_domains = <你的域名>
 
 ## 6. 自检（交付前逐条打勾）
 
-- [x] `python -m src.app` 能启动，浏览器上传图片出 Top-1 + 置信度 + Top-3
-- [x] `python -m src.app --weight models/vgg16_best.pth` 换权重同样能出结果
+- [x] `python -m src.app` 能启动（默认启动日志三行、无报错，页面 200），上传图片出 Top-1 + 置信度 + Top-3
+- [x] `python -m src.app --weight models/vgg16_best.pth` 换权重能启动（页面 200）
 - [x] 页面白底黑字，字号 ≥24pt，投影可读
-- [x] 权重本地加载，`pretrained=False`，断网可跑
+- [x] 权重本地加载、`pretrained=False`；代理全指向不可用地址仍能启动，证明不依赖外网（真实拔网线未测）
 - [x] 图 8 已截，且界面上的模型名与其他章节一致（ResNet50）
 - [x] 三 相关工作 5 项、七 参考文献 7 条、附录 B 已写完
 - [x] 格式检查单已交付给组长
