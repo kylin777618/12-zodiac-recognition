@@ -6,9 +6,9 @@
 
 | 项目 | 现状 |
 | --- | --- |
-| 阶段 | 第 1 周：仓库与口径已定，数据与模型待开工 |
-| 数据集 | 目标 12 类 × 125 张 = 1500 张，尚未入库（见 [data/README.md](data/README.md)） |
-| 模型 | 3 个（2 个经典 CNN + 1 个自建基线） |
+| 阶段 | 第 15 周：数据工程与 D 的迁移模型成果已合入 main；C 基线、E 评估、F Demo 待补 |
+| 数据集 | 12 类 × 250 张 = 3000 张，`split.json` / 来源清单 / 抽检表已入库（图片获取见 [data/README.md](data/README.md)） |
+| 模型 | 3 个（2 个经典 CNN + 1 个自建基线）；VGG16 / ResNet50 权重与结果见 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1) |
 | 答辩 | 第 14–16 周，每人 160–180 秒 |
 | 报告提交 | 第 16 周周五 22:00 前，`AI报告-8点班-XX组-12生肖识别.pdf` |
 
@@ -21,12 +21,12 @@ pip install -r requirements.txt
 python scripts/check_env.py                          # 生成《实验环境表》一行
 
 # 2) 数据（见 data/README.md，放到 data/train、data/val、data/test）
-python -m src.train --model baseline_cnn             # C 负责实现后可用
+python -m src.train --model baseline_cnn             # 需先按 data/README.md 放入数据
 python -m src.evaluate --weight models/baseline_cnn_best.pth   # E 负责实现后可用
 python -m src.app --weight models/vgg16_best.pth     # F 负责实现后可用
 ```
 
-> 当前 `src/` 下除 `config.py` 外都是**带契约的占位实现**，调用会抛 `NotImplementedError`，每个文件头部写了负责人和验收标准。这是故意的：谁做谁讲，答辩时不能用别人的代码糊弄。
+> 当前 `src/data.py`、`src/models.py`、`src/train.py`、`src/tune.py` 已实现；`src/evaluate.py` 与 `src/app.py` 仍是**带契约的占位实现**，调用会抛 `NotImplementedError`，每个文件头部写了负责人和验收标准。这是故意的：谁做谁讲，答辩时不能用别人的代码糊弄。
 
 ## 目录结构
 
@@ -34,12 +34,12 @@ python -m src.app --weight models/vgg16_best.pth     # F 负责实现后可用
 ├─ configs/base.yaml        全局口径（类别顺序、划分、超参、调参网格）
 ├─ src/
 │  ├─ config.py             配置加载（组长维护，唯一口径入口）
-│  ├─ data.py               数据与增强            ← B
-│  ├─ models.py             三个模型与冻结策略    ← C / D
-│  ├─ train.py              训练循环与日志        ← C
-│  ├─ tune.py               12 组调参驱动         ← D
-│  ├─ evaluate.py           指标、混淆矩阵、曲线  ← E
-│  └─ app.py                Gradio 演示           ← F
+│  ├─ data.py               数据与增强（已实现）   ← B
+│  ├─ models.py             三个模型与冻结策略（已实现） ← C / D
+│  ├─ train.py              训练循环与日志（已实现） ← C / D
+│  ├─ tune.py               12 组调参驱动（已实现） ← D
+│  ├─ evaluate.py           指标、混淆矩阵、曲线（占位） ← E
+│  └─ app.py                Gradio 演示（占位）    ← F
 ├─ scripts/check_env.py     环境体检
 ├─ docs/                    技术路线、口径、进度、报告大纲、答辩讲稿
 ├─ data/  models/  results/ 数据、权重、图表（默认不入库）
@@ -64,6 +64,9 @@ python -m src.app --weight models/vgg16_best.pth     # F 负责实现后可用
 - [技术路线图](docs/技术路线.md) —— 从输入到演示的完整链路，答辩第 1 棒照着讲
 - [统一技术口径](docs/统一技术口径.md) —— 六个人并行的前提，改口径要组长点头
 - [模型对比总表](docs/模型对比总表.md) —— 答辩与报告共用的唯一数据源
+- [成员 D 交接说明](docs/成员D_交接说明.md) —— 两个迁移模型的参数、权重、日志与使用方式
+- [成员 D 报告稿](docs/成员D_报告稿.md) —— 报告"四.3 经典 CNN 迁移改进"初稿
+- [模型权重说明](models/README.md) —— 权重文件名、SHA256 与 Release 下载方式
 - [执行顺序](docs/执行顺序.md) —— 谁在第几步做什么，含"等数据时先干什么"
 - [进度计划](docs/进度计划.md) —— 四周倒排，含"抽到第 14 周答辩"的应急预案
 - [报告大纲](docs/报告大纲.md) —— 按评分维度分配篇幅与责任人

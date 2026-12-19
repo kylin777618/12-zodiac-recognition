@@ -1,0 +1,23 @@
+{
+  "model": "resnet50",
+  "lr": 0.0003,
+  "optimizer": "adam",
+  "activation": "relu",
+  "batch_size": 32,
+  "tuning_epochs": 12,
+  "source_experiment": "resnet50_T07",
+  "best_val_accuracy": 0.9433333333333334,
+  "test_accuracy_after_selection": 0.92,
+  "selection_rule": "最高 val_accuracy；并列时最低 val_loss；测试集不参与选择",
+  "head_checkpoint": "models\\trials\\resnet50_T07.pth",
+  "finetune": {
+    "freeze_epochs": "epochs//2",
+    "unfreeze_stages": 2,
+    "freeze_stages": 3,
+    "lr": 2.9999999999999997e-05
+  },
+  "completed_trials": 12,
+  "expected_trials": 12,
+  "selection_complete": true,
+  "updated_at": "2026-12-15T16:27:15"
+}

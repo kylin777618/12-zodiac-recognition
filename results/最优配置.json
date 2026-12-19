@@ -1,0 +1,92 @@
+{
+  "selection_rule": "每个模型分别按验证 Acc 选 12 组中的最优；测试集不参与选择",
+  "tuning_protocol": {
+    "grid": "3 learning_rates × 2 optimizers × 2 activations",
+    "max_epochs": 12,
+    "early_stop_patience": 3,
+    "seed": 42,
+    "feature_cache": "冻结 ImageNet 骨干；调参阶段无随机增强"
+  },
+  "models": {
+    "vgg16": {
+      "model": "vgg16",
+      "lr": 0.001,
+      "optimizer": "adam",
+      "activation": "relu",
+      "batch_size": 32,
+      "tuning_epochs": 12,
+      "source_experiment": "vgg16_T03",
+      "best_val_accuracy": 0.89,
+      "test_accuracy_after_selection": 0.8666666666666667,
+      "selection_rule": "最高 val_accuracy；并列时最低 val_loss；测试集不参与选择",
+      "head_checkpoint": "models\\trials\\vgg16_T03.pth",
+      "finetune": {
+        "freeze_epochs": "epochs//2",
+        "unfreeze_stages": 2,
+        "freeze_stages": 3,
+        "lr": 0.0001
+      },
+      "completed_trials": 12,
+      "expected_trials": 12,
+      "selection_complete": true,
+      "updated_at": "2026-12-15T16:27:15",
+      "final_weights": "models\\vgg16_best.pth",
+      "final_weights_sha256": "ac95f72348484369bf95279ee28b2b8cc20fa1ab011eba8600cdc1bbddd8e6bb",
+      "final_training": {
+        "model": "vgg16",
+        "best_epoch": 1,
+        "best_val_accuracy": 0.87,
+        "test_loss": 0.5667587007582188,
+        "test_accuracy": 0.8633333333333333,
+        "test_precision_macro": 0.8693081639795782,
+        "test_recall_macro": 0.8633333333333334,
+        "test_f1_macro": 0.8624093826442986,
+        "elapsed_seconds": 508.910378399989,
+        "device": "cpu",
+        "log": "results\\logs\\vgg16_member_d_20261215_160041.jsonl",
+        "weights": "models\\vgg16_best.pth",
+        "finetune_completed": true,
+        "finetune_chunks": 3
+      }
+    },
+    "resnet50": {
+      "model": "resnet50",
+      "lr": 0.0003,
+      "optimizer": "adam",
+      "activation": "relu",
+      "batch_size": 32,
+      "tuning_epochs": 12,
+      "source_experiment": "resnet50_T07",
+      "best_val_accuracy": 0.9433333333333334,
+      "test_accuracy_after_selection": 0.92,
+      "selection_rule": "最高 val_accuracy；并列时最低 val_loss；测试集不参与选择",
+      "head_checkpoint": "models\\trials\\resnet50_T07.pth",
+      "finetune": {
+        "freeze_epochs": "epochs//2",
+        "unfreeze_stages": 2,
+        "freeze_stages": 3,
+        "lr": 2.9999999999999997e-05
+      },
+      "completed_trials": 12,
+      "expected_trials": 12,
+      "selection_complete": true,
+      "updated_at": "2026-12-15T16:27:15",
+      "final_weights": "models\\resnet50_best.pth",
+      "final_weights_sha256": "7ad33a919376336c7716a11823a1ac5a6edfefb270dc2c88d55ad148a59954db",
+      "final_training": {
+        "model": "resnet50",
+        "best_epoch": 2,
+        "best_val_accuracy": 0.9233333333333333,
+        "test_loss": 0.293300423497955,
+        "test_accuracy": 0.9133333333333333,
+        "test_precision_macro": 0.9171158873332788,
+        "test_recall_macro": 0.9133333333333334,
+        "test_f1_macro": 0.9135255245028412,
+        "elapsed_seconds": 214.1067752999952,
+        "device": "cpu",
+        "log": "results\\logs\\resnet50_member_d_20261215_155129.jsonl",
+        "weights": "models\\resnet50_best.pth"
+      }
+    }
+  }
+}

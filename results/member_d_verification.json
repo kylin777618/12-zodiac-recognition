@@ -1,0 +1,35 @@
+{
+  "tuning_rows": 24,
+  "models": {
+    "vgg16": {
+      "weights": "models\\vgg16_best.pth",
+      "size_bytes": 84574389,
+      "sha256": "ac95f72348484369bf95279ee28b2b8cc20fa1ab011eba8600cdc1bbddd8e6bb",
+      "checkpoint_stage": "head",
+      "best_epoch": 1,
+      "best_val_accuracy": 0.87,
+      "test_accuracy": 0.8633333333333333,
+      "test_f1_macro": 0.8624093826442986,
+      "summary": "results\\logs\\vgg16_member_d_20261215_160041_summary.json"
+    },
+    "resnet50": {
+      "weights": "models\\resnet50_best.pth",
+      "size_bytes": 98570731,
+      "sha256": "7ad33a919376336c7716a11823a1ac5a6edfefb270dc2c88d55ad148a59954db",
+      "checkpoint_stage": "finetune",
+      "best_epoch": 2,
+      "best_val_accuracy": 0.9233333333333333,
+      "test_accuracy": 0.9133333333333333,
+      "test_f1_macro": 0.9135255245028412,
+      "summary": "results\\logs\\resnet50_member_d_20261215_155129_summary.json"
+    }
+  },
+  "checks": [
+    "12 种超参组合枚举",
+    "每模型 12 行真实记录",
+    "逐行日志和分类头权重存在",
+    "最优配置完整",
+    "最终权重 strict load",
+    "随机输入输出 (1, 12)"
+  ]
+}

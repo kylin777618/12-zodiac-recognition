@@ -1,0 +1,16 @@
+{
+  "model": "vgg16",
+  "best_epoch": 1,
+  "best_val_accuracy": 0.87,
+  "test_loss": 0.5667587007582188,
+  "test_accuracy": 0.8633333333333333,
+  "test_precision_macro": 0.8693081639795782,
+  "test_recall_macro": 0.8633333333333334,
+  "test_f1_macro": 0.8624093826442986,
+  "elapsed_seconds": 508.910378399989,
+  "device": "cpu",
+  "log": "results\\logs\\vgg16_member_d_20261215_160041.jsonl",
+  "weights": "models\\vgg16_best.pth",
+  "finetune_completed": true,
+  "finetune_chunks": 3
+}
