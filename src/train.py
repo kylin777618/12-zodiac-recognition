@@ -196,7 +196,8 @@ def fit(args, cfg: dict) -> dict:
         log_path = logs_dir / f"{stem}.jsonl"
         curve_path = results_dir / f"{args.model}_curve.png"
 
-    train_loader, val_loader, test_loader = build_loaders(cfg)
+    train_loader, val_loader, test_loader = build_loaders(
+        cfg, augment=False if getattr(args, "no_augment", False) else None)
     model = build_model(args.model, int(cfg["train"]["num_classes"]),
                         pretrained=not args.no_pretrained, activation=args.activation)
     model.to(device)
@@ -340,6 +341,7 @@ def parse_args(argv=None):
     p.add_argument("--init", default="", help="从完整权重或调参分类头 checkpoint 初始化")
     p.add_argument("--resume", action="store_true", help="从 models/{model}_{tag}_last.pth 续训")
     p.add_argument("--no-pretrained", action="store_true", help="仅调试用；正式迁移实验不要使用")
+    p.add_argument("--no-augment", action="store_true", help="关掉训练集数据增强（E 消融 A2「去增强」用）")
     return p.parse_args(argv)
 
 

@@ -6,7 +6,7 @@
 
 | 项目 | 现状 |
 | --- | --- |
-| 阶段 | 第 15 周：B 数据、C/D 模型与 F 的 Demo/文献规范初稿已合入 main；E 评估、公网地址与最终统稿待补 |
+| 阶段 | 第 15 周：B 数据、C/D 模型、E 评估初稿与 F 的 Demo/文献规范已合入 main；缺少量消融 A2/A3、公网地址与最终统稿 |
 | 数据集 | 12 类 × 250 张 = 3000 张，`split.json` / 来源清单 / 抽检表已入库（图片获取见 [data/README.md](data/README.md)） |
 | 模型 | 3 个（2 个经典 CNN + 1 个自建基线）；**最终识别使用 ResNet50**（见下）；权重与结果见 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1) |
 | 答辩 | 第 14–16 周，每人 160–180 秒 |
@@ -34,11 +34,11 @@ python scripts/check_env.py                          # 生成《实验环境表�
 
 # 2) 数据（见 data/README.md，放到 data/train、data/val、data/test）
 python -m src.train --model baseline_cnn             # 需先按 data/README.md 放入数据
-python -m src.evaluate --weight models/baseline_cnn_best.pth   # E 负责实现后可用
+python -m src.evaluate                              # 统一评估三个模型，生成图 5/6/7 与模型对比.csv
 python -m src.app                                   # 默认加载最终识别模型 ResNet50（Gradio 演示）
 ```
 
-> 当前 `src/data.py`、`src/models.py`、`src/train.py`、`src/tune.py`、`src/app.py` 已实现；`src/evaluate.py` 仍是**带契约的占位实现**，调用会抛 `NotImplementedError`，文件头部写了负责人和验收标准。这是故意的：谁做谁讲，答辩时不能用别人的代码糊弄。
+> 核心模块 `src/data.py`、`src/models.py`、`src/train.py`、`src/tune.py`、`src/evaluate.py`、`src/app.py` 均已实现；当前缺少量消融 A2/A3（`docs/模型对比总表.md` 中标注“待跑”）。各模块负责人与验收标准见文件头与任务清单。
 
 ## 目录结构
 
@@ -50,7 +50,7 @@ python -m src.app                                   # 默认加载最终识别�
 │  ├─ models.py             三个模型与冻结策略（已实现） ← C / D
 │  ├─ train.py              训练循环与日志（已实现） ← C / D
 │  ├─ tune.py               12 组调参驱动（已实现） ← D
-│  ├─ evaluate.py           指标、混淆矩阵、曲线（占位） ← E
+│  ├─ evaluate.py           指标、混淆矩阵、曲线（已实现） ← E
 │  └─ app.py                Gradio 演示（已实现）  ← F
 ├─ scripts/check_env.py     环境体检
 ├─ docs/                    技术路线、口径、进度、报告大纲、答辩讲稿
@@ -79,6 +79,9 @@ python -m src.app                                   # 默认加载最终识别�
 - [成员 D 交接说明](docs/成员D_交接说明.md) —— 两个迁移模型的参数、权重、日志与使用方式
 - [成员 D 报告稿](docs/成员D_报告稿.md) —— 报告"四.3 经典 CNN 迁移改进"初稿
 - [成员 C 报告稿](docs/成员C_报告稿.md) —— 报告"四.3 基线部分"与"五.1 实验环境"初稿
+- [成员 E 报告稿](docs/成员E_报告稿.md) —— 报告"四.4/五.2/五.3"初稿
+- [E 交付文档](docs/任务E_交付文档.md) —— E 的评估代码、结果与待补跑说明
+- [第 5 棒讲稿](docs/答辩/第5棒_成员E讲稿.md) —— 答辩第 5 棒讲稿
 - [成员 F 报告稿](docs/成员F_报告稿.md) —— Demo 使用说明、报告"三/七/附录 B"与录屏说明
 - [第 6 棒讲稿](docs/答辩/第6棒_成员F讲稿.md) —— 现场演示与答辩第 6 棒讲稿
 - [实验环境表](results/环境表.md) —— `scripts/check_env.py` 生成的环境信息

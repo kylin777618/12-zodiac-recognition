@@ -1,0 +1,4 @@
+model,best_val_accuracy,best_epoch,test_accuracy,precision_macro,recall_macro,f1_macro,test_loss,test_samples,weight
+baseline_cnn,0.420000,15,0.436667,0.444141,0.436667,0.428017,1.761296,300,models\baseline_cnn_best.pth
+vgg16,0.870000,1,0.863333,0.869308,0.863333,0.862409,0.566759,300,models\vgg16_best.pth
+resnet50,0.923333,2,0.913333,0.917116,0.913333,0.913526,0.293300,300,models\resnet50_best.pth
