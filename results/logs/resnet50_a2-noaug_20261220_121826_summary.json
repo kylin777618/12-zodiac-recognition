@@ -1,0 +1,14 @@
+{
+  "model": "resnet50",
+  "best_epoch": 2,
+  "best_val_accuracy": 0.92,
+  "test_loss": 0.3046460882201791,
+  "test_accuracy": 0.9,
+  "test_precision_macro": 0.9089369014100198,
+  "test_recall_macro": 0.9000000000000002,
+  "test_f1_macro": 0.9018644649746027,
+  "elapsed_seconds": 316.7014297999999,
+  "device": "cpu",
+  "log": "results\\logs\\resnet50_a2-noaug_20261220_121826.jsonl",
+  "weights": "models\\ablations\\resnet50_a2_noaug_best.pth"
+}

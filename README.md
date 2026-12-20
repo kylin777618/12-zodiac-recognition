@@ -6,7 +6,7 @@
 
 | 项目 | 现状 |
 | --- | --- |
-| 阶段 | 第 15 周：B 数据、C/D 模型、E 评估初稿与 F 的 Demo/文献规范已合入 main；缺少量消融 A2/A3、公网地址与最终统稿 |
+| 阶段 | 第 15 周：B/C/D/E/F 主体与四组消融均已合入 main；公网地址、最终报告 PDF 与提交待完成 |
 | 数据集 | 12 类 × 250 张 = 3000 张，`split.json` / 来源清单 / 抽检表已入库（图片获取见 [data/README.md](data/README.md)） |
 | 模型 | 3 个（2 个经典 CNN + 1 个自建基线）；**最终识别使用 ResNet50**（见下）；权重与结果见 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1) |
 | 答辩 | 第 14–16 周，每人 160–180 秒 |
@@ -38,7 +38,7 @@ python -m src.evaluate                              # 统一评估三个模型�
 python -m src.app                                   # 默认加载最终识别模型 ResNet50（Gradio 演示）
 ```
 
-> 核心模块 `src/data.py`、`src/models.py`、`src/train.py`、`src/tune.py`、`src/evaluate.py`、`src/app.py` 均已实现；当前缺少量消融 A2/A3（`docs/模型对比总表.md` 中标注“待跑”）。各模块负责人与验收标准见文件头与任务清单。
+> 核心模块 `src/data.py`、`src/models.py`、`src/train.py`、`src/tune.py`、`src/evaluate.py`、`src/app.py` 均已实现；三模型对比与 A2/A3/A4 四组消融均已完成（见 `docs/模型对比总表.md` 与 `results/消融实验.csv`）。各模块负责人与验收标准见文件头与任务清单。
 
 ## 目录结构
 
@@ -76,6 +76,7 @@ python -m src.app                                   # 默认加载最终识别�
 - [技术路线图](docs/技术路线.md) —— 从输入到演示的完整链路，答辩第 1 棒照着讲
 - [统一技术口径](docs/统一技术口径.md) —— 六个人并行的前提，改口径要组长点头
 - [模型对比总表](docs/模型对比总表.md) —— 答辩与报告共用的唯一数据源
+- [消融实验.csv](results/消融实验.csv) —— A1–A4 完整结果及对应日志、权重路径
 - [成员 D 交接说明](docs/成员D_交接说明.md) —— 两个迁移模型的参数、权重、日志与使用方式
 - [成员 D 报告稿](docs/成员D_报告稿.md) —— 报告"四.3 经典 CNN 迁移改进"初稿
 - [成员 C 报告稿](docs/成员C_报告稿.md) —— 报告"四.3 基线部分"与"五.1 实验环境"初稿
