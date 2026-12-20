@@ -31,6 +31,18 @@ model.load_state_dict(checkpoint["state_dict"])
 
 基线结构、训练设置与结果见 [成员 C 报告稿](../docs/成员C_报告稿.md)。
 
+## 消融实验权重（`models/ablations/`）
+
+下表三个文件同样在 Release `models-v1` 中，下载后放到 `models/ablations/`：
+
+| 文件 | 说明 | 测试 Acc | macro F1 |
+| --- | --- | ---: | ---: |
+| `resnet50_T07_head.pth` | A1/A2/A3 共同使用的 T07 分类头初始化（按 D 的 tune.py 同种子重生成） | 验证 94.33% / 测试 92.00% | — |
+| `resnet50_a2_noaug_best.pth` | A2 去增强 | 90.00% | 90.19% |
+| `resnet50_a3_head_best.pth` | A3 不微调（只冻结训头部） | 89.00% | 89.11% |
+
+完整对照与日志见 [消融实验.csv](../results/消融实验.csv) 和 [成员 E 报告稿](../docs/成员E_报告稿.md)。
+
 ## 验证权重
 
 ```bash

@@ -3,7 +3,7 @@
 > 一句话总览：交付了 `src/evaluate.py`（指标 / 混淆矩阵 / 训练曲线 / 三线表 + 命令行入口）、
 > 报告三节（四.4、五.2、五.3）、答辩第 5 棒讲稿，并顺手给 `src/train.py` 接了 `--no-augment` 开关。
 > 「图 5 训练曲线」「图 6 混淆矩阵」「图 7 错误案例」「每类三线表」「模型对比.csv」均已用仓库现有数据与权重复算/生成；
-> 仅剩消融 A2/A3 需要补跑（初始化对齐要求见第 7 节）。
+> 消融 A2/A3 也已补跑完成（T07 分类头按 D 的 tune.py 同种子重生成后做共同初始化，见第 3.3 节）。
 
 ---
 
@@ -16,10 +16,10 @@
 | 3 | 模型对比 CSV | ✅ 已生成 | `results/模型对比.csv` |
 | 4 | 报告 四.4 / 五.2 / 五.3 | ✅ 完成 | `docs/成员E_报告稿.md`（本文档第 2–4 节） |
 | 5 | 答辩第 5 棒讲稿 | ✅ 完成 | `docs/答辩/第5棒_成员E讲稿.md`（本文档第 5 节） |
-| 6 | 消融表 4（A1/A4）+ 失败实验 | ✅ 完成（A2/A3 待跑） | `docs/模型对比总表.md`（本文档第 6 节） |
+| 6 | 消融表 4（A1–A4）+ 失败实验 | ✅ 完成 | `docs/模型对比总表.md`、`results/消融实验.csv` |
 | 7 | 图 6 混淆矩阵 + 每类 P/R/F1 | ✅ 已生成 | `results/fig6_confusion.png`、`results/每类指标三线表.md` |
 | 8 | 图 7 错误案例 | ✅ 已生成 | `results/fig7_errors.png` |
-| 9 | 消融 A2/A3 测试数字 | ⏳ 待跑（命令已备好） | 本文档第 7 节 |
+| 9 | 消融 A2/A3 测试数字 | ✅ 已补跑（90.00% / 89.00%） | `results/消融实验.csv`、本文档第 7 节 |
 
 ---
 
@@ -106,13 +106,14 @@ python -m src.evaluate --export results/模型对比.csv
 | 实验 | 变量 | 测试 Acc | macro F1 | 结论 |
 | --- | --- | ---: | ---: | --- |
 | A1 完整方案 | 有增强 + 迁移 + 微调 | 91.33% | 91.35% | 参照（ResNet50） |
-| A2 去增强 | 无数据增强 | （待跑） | （待跑） | 验证增强是否真有用 |
-| A3 不微调 | 只冻结训头部 | （待跑） | （待跑） | 验证解冻的收益 |
+| A2 去增强 | 无数据增强 | 90.00% | 90.19% | 比 A1 低 1.33 pp Acc / 1.16 pp F1，增强有效 |
+| A3 不微调 | 只冻结训头部 | 89.00% | 89.11% | 比 A1 低 2.33 pp Acc / 2.24 pp F1，解冻微调有效 |
 | A4 自建 CNN | 无迁移 | 43.67% | 42.80% | 与 A1 对比验证迁移增益 |
 
-- **A4 vs A1**：迁移 + 微调带来 47.66 pp 的 Acc 提升、48.55 pp 的 macro F1 提升，是影响最大的单一因素。
-- **A3 的验证集侧证据**（成员 D 已记录）：ResNet50 解冻后验证 Acc +2.00 pp，VGG16 解冻后 -2.67 pp，说明「解冻微调」的收益依模型而定。
-- **初始化对齐**：A2/A3 必须与 A1 使用相同的分类头初始化；D 的最优头 `models/trials/resnet50_T07.pth` 未随交接包入库，补跑时需向 D 获取并在命令中加 `--init models/trials/resnet50_T07.pth`，或统一重跑 A1/A2/A3。
+- **A2 vs A1**：去掉训练集增强，测试 Acc −1.33 pp、macro F1 −1.16 pp，增强有正贡献。
+- **A3 vs A1**：只训分类头、不做解冻微调，测试 Acc −2.33 pp、macro F1 −2.24 pp，解冻微调有正贡献；A3 验证 Acc 91.33% 也低于 A1 的 92.33%。
+- **A4 vs A1**：整体提升 47.66 pp Acc / 48.55 pp F1，但同时包含骨干深度、预训练和训练流程差异，不能全部归因于单一因素。
+- **初始化对齐**：D 原始 T07 头未随交接包入库，本次按 D 的 `src/tune.py`（seed=42）重生成，核验到验证 94.33% / 测试 92.00% 与原日志一致，再作为 A2/A3 的共同 `--init`；权重与 T07 头已上传 Release `models-v1`。
 
 ### 3.4 无效尝试（失败实验）
 
@@ -120,7 +121,6 @@ python -m src.evaluate --export results/模型对比.csv
 | --- | --- | --- | --- |
 | VGG16 解冻微调 | 训练 Acc 升、验证 Acc 从 87.00% 降到 84.33% | 19.41 M 可训练参数在 300 张小验证集上过拟合 | 是，保留冻结阶段权重 |
 | ResNet50 小学习率 SGD | `lr=1e-4 + SGD` 两组验证 Acc 仅 69.00% | SGD 收敛不足，优化器-学习率不匹配 | 是，最优配置选 adam + lr=3e-4 |
-| （待 E 补）去增强 | （待跑） | 若增强贡献为 0 说明预训练特征已足够稳 | 待验证 |
 
 ---
 
@@ -136,7 +136,7 @@ python -m src.evaluate --export results/模型对比.csv
 
 ### 4.3 小结
 
-- 现有 A1/A4 对比显示：从自建 4 层 CNN 到 ResNet50 的整体提升为 47.66 pp，但同时包含骨干深度、预训练和训练流程的差异；增强与微调的独立贡献要等 A2/A3 补跑后再下结论。
+- 四组消融均已补齐：A2 去增强 90.00%、A3 不微调 89.00%，均低于 A1 的 91.33%；增强和解冻微调各有正贡献，A1/A4 的整体提升同时包含骨干深度、预训练与训练流程差异。
 - 最终识别采用 ResNet50（测试 Acc 91.33%、macro F1 91.35%），权重 `models/resnet50_best.pth`，Demo 默认加载该权重。
 - 局限：ResNet50 验证/测试相差约 1 pp（92.33% vs 91.33%），仍在正常泛化范围。
 
@@ -152,11 +152,11 @@ python -m src.evaluate --export results/模型对比.csv
 
 训练分两条线。基线随机初始化，CPU 上跑 20 轮、约 25 分钟，早停在最佳第 15 轮。两个迁移模型用了 ImageNet 预训练，两轮就收敛：第一轮冻结骨干只训分类头，第二轮解冻后两层微调、学习率降到十分之一。注意一个细节：微调不是对所有模型都好——ResNet50 解冻后验证涨 2 个百分点，VGG16 解冻后反而降 2 个多百分点，所以 VGG16 保留冻结阶段、ResNet50 才用微调。
 
-**（指表 2 逐行）** 三个模型在同一个测试集上，差距很清楚。自建 4 层 CNN 基线，测试准确率 43.67%，macro F1 42.80%。换 VGG16 迁移，准确率到 86.33%，涨了 42 个多百分点。再换 ResNet50，准确率 91.33%，macro F1 91.35%，三个里最高。这说明小样本下迁移学习是决定性因素——它把准确率从 43 抬到 91，贡献约 47 个百分点；增强和微调是次因，这条结论有消融实验支撑。
+**（指表 2 逐行）** 三个模型在同一个测试集上，差距很清楚。自建 4 层 CNN 基线，测试准确率 43.67%，macro F1 42.80%。换 VGG16 迁移，准确率到 86.33%，涨了 42 个多百分点。再换 ResNet50，准确率 91.33%，macro F1 91.35%，三个里最高。这说明小样本下迁移学习与更深骨干是决定性因素——它把准确率从 43 抬到 91；四组消融也补完了：去掉增强降到 90.00%，不微调降到 89.00%，增强和微调各有约 1—2 个百分点贡献。
 
 所以最终识别模型选 ResNet50，测试准确率 91.33%、macro F1 91.35%，现场 Demo 就加载这个权重。下面由 `__` 同学现场演示。
 
-**可能被追问**：① 准确率怎么算的——三模型同测试集各评一次、测试集最后才开、指标由混淆矩阵现算并写死在 `src/evaluate.py`；② 为什么 ResNet50 更好——残差结构利于特征迁移，加微调又涨 2 pp，VGG16 微调反而过拟合；③ 结论是否只靠一个数字——否，三模型对比 + 四组消融交叉验证。
+**可能被追问**：① 准确率怎么算的——三模型同测试集各评一次、测试集最后才开、指标由混淆矩阵现算并写死在 `src/evaluate.py`；② 为什么 ResNet50 更好——残差结构利于特征迁移，加微调又涨 2 pp，VGG16 微调反而过拟合；③ 结论是否只靠一个数字——否，三模型对比 + 四组消融（A2 90.00%、A3 89.00%、A4 43.67%）交叉验证。
 
 ---
 
@@ -166,20 +166,20 @@ python -m src.evaluate --export results/模型对比.csv
 
 ---
 
-## 7. A2/A3 补跑清单与命令
+## 7. A2/A3 补跑记录与复现命令
 
-图 5/6/7、每类表、`模型对比.csv` 已生成；目前只剩 A2/A3 两组消融。换机器时先把数据按 `data/README.md`、权重按 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1) 放入 `data/` 与 `models/`，再执行：
+A2/A3 已按下列配置补跑完成（使用与 A1 相同的 T07 分类头初始化；该头由 D 的 `tune.py` 同种子重生成，验证 94.33% / 测试 92.00%）。如需复现，先按 `data/README.md` 和 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1) 准备数据与权重，把 T07 头放到 `models/ablations/resnet50_T07_head.pth`，再执行：
 
 ```bash
 # 消融 A2（去增强）
-python -m src.train --model resnet50 --finetune --epochs 2 --no-augment --tag a2-noaug --init models/trials/resnet50_T07.pth
+python -m src.train --model resnet50 --finetune --epochs 2 --no-augment --tag a2-noaug --init models/ablations/resnet50_T07_head.pth
 
 # 消融 A3（不微调，只冻结训头部）
-python -m src.train --model resnet50 --epochs 2 --tag a3-head --init models/trials/resnet50_T07.pth
+python -m src.train --model resnet50 --epochs 2 --tag a3-head --init models/ablations/resnet50_T07_head.pth
 ```
 
 > 注意：`models/{model}_best.pth` 不随 `--tag` 改名，补跑前先备份 `models/resnet50_best.pth`，跑完按 `--tag` 对应的 `_last.pth` / summary 归档，避免覆盖最终权重。
-> 另外，`models/trials/resnet50_T07.pth` 未随 D 的交接包入库；若拿不到，需要先向 D 获取或统一重跑 A1/A2/A3，不能直接用随机初始化的分类头做消融。
+> 本次复现日志、summary 与 `results/消融实验.csv` 已归档；A2/A3 权重（`resnet50_a2_noaug_best.pth`、`resnet50_a3_head_best.pth`）和 T07 头均随 Release `models-v1` 提供。
 
 ---
 

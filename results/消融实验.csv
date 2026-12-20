@@ -1,0 +1,5 @@
+experiment,variable,best_val_accuracy,best_epoch,epochs_ran,test_accuracy,precision_macro,recall_macro,f1_macro,log,weights
+A1,有增强 + 迁移 + 微调,0.923333,2,2,0.913333,0.917116,0.913333,0.913526,results\logs\resnet50_member_d_20261215_155129.jsonl,models\resnet50_best.pth
+A2,无数据增强,0.920000,2,2,0.900000,0.908937,0.900000,0.901864,results\logs\resnet50_a2-noaug_20261220_121826.jsonl,models\ablations\resnet50_a2_noaug_best.pth
+A3,不微调（只冻结训头部）,0.913333,2,2,0.890000,0.894497,0.890000,0.891132,results\logs\resnet50_a3-head_20261220_122348.jsonl,models\ablations\resnet50_a3_head_best.pth
+A4,自建 CNN，无迁移,0.420000,15,20,0.436667,0.444141,0.436667,0.428017,results\logs\baseline_cnn_c-baseline_20261219_144059.jsonl,models\baseline_cnn_best.pth

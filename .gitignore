@@ -14,12 +14,14 @@ models/*.pt
 models/*.pdparams
 models/*.onnx
 models/trials/
+models/ablations/
 results/logs/
 results/features/
 results/*.png
 results/*.csv
 .torch/
 member_c_result/
+_ablation/
 
 # ---- 本地环境
 .env
