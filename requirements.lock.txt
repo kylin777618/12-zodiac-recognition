@@ -1,3 +1,4 @@
+# Windows 11 / Python 3.12.3 环境锁定；torch/torchvision 使用 PyPI 的 CPU 构建（本机未启用 CUDA）
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
@@ -61,8 +62,8 @@ starlette==1.11.1
 sympy==1.14.0
 threadpoolctl==3.8.0
 tomlkit==0.14.0
-torch @ file:///D:/Users/yangs/Downloads/%E7%94%9F%E6%B4%BB/zodiac-analysis/wheels/torch-2.12.1-cp312-cp312-win_amd64.whl#sha256=e86550597877fb272ddc52db2f85b82cb601ea7bd932576a0340152cae2200b3
-torchvision @ file:///D:/Users/yangs/Downloads/%E7%94%9F%E6%B4%BB/zodiac-analysis/wheels/torchvision-0.27.1-cp312-cp312-win_amd64.whl#sha256=0b6e3aa98b7433506bbce1d0d05cb13ec787fc6eb8c5fbd998b26ce05f047543
+torch==2.12.1
+torchvision==0.27.1
 tqdm==4.70.2
 truststore==0.10.5
 typer==0.29.5
