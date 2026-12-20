@@ -6,7 +6,7 @@
 
 | 项目 | 现状 |
 | --- | --- |
-| 阶段 | 第 15 周：数据工程、D 的迁移模型与 C 的自建 CNN 基线已合入 main；E 评估、F Demo 待补 |
+| 阶段 | 第 15 周：B 数据、C/D 模型与 F 的 Demo/文献规范初稿已合入 main；E 评估、公网地址与最终统稿待补 |
 | 数据集 | 12 类 × 250 张 = 3000 张，`split.json` / 来源清单 / 抽检表已入库（图片获取见 [data/README.md](data/README.md)） |
 | 模型 | 3 个（2 个经典 CNN + 1 个自建基线）；**最终识别使用 ResNet50**（见下）；权重与结果见 [Release models-v1](https://github.com/kylin777618/12-zodiac-recognition/releases/tag/models-v1) |
 | 答辩 | 第 14–16 周，每人 160–180 秒 |
@@ -35,10 +35,10 @@ python scripts/check_env.py                          # 生成《实验环境表�
 # 2) 数据（见 data/README.md，放到 data/train、data/val、data/test）
 python -m src.train --model baseline_cnn             # 需先按 data/README.md 放入数据
 python -m src.evaluate --weight models/baseline_cnn_best.pth   # E 负责实现后可用
-python -m src.app --weight models/resnet50_best.pth  # 最终识别模型；F 实现后可用（默认权重已设为该文件）
+python -m src.app                                   # 默认加载最终识别模型 ResNet50（Gradio 演示）
 ```
 
-> 当前 `src/data.py`、`src/models.py`、`src/train.py`、`src/tune.py` 已实现；`src/evaluate.py` 与 `src/app.py` 仍是**带契约的占位实现**，调用会抛 `NotImplementedError`，每个文件头部写了负责人和验收标准。这是故意的：谁做谁讲，答辩时不能用别人的代码糊弄。
+> 当前 `src/data.py`、`src/models.py`、`src/train.py`、`src/tune.py`、`src/app.py` 已实现；`src/evaluate.py` 仍是**带契约的占位实现**，调用会抛 `NotImplementedError`，文件头部写了负责人和验收标准。这是故意的：谁做谁讲，答辩时不能用别人的代码糊弄。
 
 ## 目录结构
 
@@ -51,7 +51,7 @@ python -m src.app --weight models/resnet50_best.pth  # 最终识别模型；F �
 │  ├─ train.py              训练循环与日志（已实现） ← C / D
 │  ├─ tune.py               12 组调参驱动（已实现） ← D
 │  ├─ evaluate.py           指标、混淆矩阵、曲线（占位） ← E
-│  └─ app.py                Gradio 演示（占位）    ← F
+│  └─ app.py                Gradio 演示（已实现）  ← F
 ├─ scripts/check_env.py     环境体检
 ├─ docs/                    技术路线、口径、进度、报告大纲、答辩讲稿
 ├─ data/  models/  results/ 数据、权重、图表（默认不入库）
@@ -63,7 +63,7 @@ python -m src.app --weight models/resnet50_best.pth  # 最终识别模型；F �
 | 成员 | 模块 | 答辩棒次 | 报告章节 |
 | --- | --- | --- | --- |
 | 组长 | 技术路线、口径、对比总表、统稿与提交 | 第 1 棒 项目名称与思路 | 封面、四.1、六 |
-| B | 数据工程（1500 张、8:1:1、增强） | 第 2 棒 数据规模与划分 | 二、四.2 |
+| B | 数据工程（3000 张、8:1:1、增强） | 第 2 棒 数据规模与划分 | 二、四.2 |
 | C | 自建 CNN 基线 + 实验环境 | 第 3 棒 模型与网络结构 | 四.3、五.1 |
 | D | VGG16 / ResNet50 迁移 + 12 组调参 | 第 4 棒 结构改造 | 四.3、超参表 |
 | E | 指标、混淆矩阵、错误分析 | 第 5 棒 超参、时长、对比结论 | 四.4、五.2、五.3 |
@@ -79,6 +79,8 @@ python -m src.app --weight models/resnet50_best.pth  # 最终识别模型；F �
 - [成员 D 交接说明](docs/成员D_交接说明.md) —— 两个迁移模型的参数、权重、日志与使用方式
 - [成员 D 报告稿](docs/成员D_报告稿.md) —— 报告"四.3 经典 CNN 迁移改进"初稿
 - [成员 C 报告稿](docs/成员C_报告稿.md) —— 报告"四.3 基线部分"与"五.1 实验环境"初稿
+- [成员 F 报告稿](docs/成员F_报告稿.md) —— Demo 使用说明、报告"三/七/附录 B"与录屏说明
+- [第 6 棒讲稿](docs/答辩/第6棒_成员F讲稿.md) —— 现场演示与答辩第 6 棒讲稿
 - [实验环境表](results/环境表.md) —— `scripts/check_env.py` 生成的环境信息
 - [模型权重说明](models/README.md) —— 权重文件名、SHA256 与 Release 下载方式
 - [执行顺序](docs/执行顺序.md) —— 谁在第几步做什么，含"等数据时先干什么"
