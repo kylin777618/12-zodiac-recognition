@@ -144,6 +144,96 @@ def stop_service(proc: subprocess.Popen | None = None) -> bool:
         return False
 
 
+def browser_candidates() -> list[Path]:
+    """优先使用已安装的 Chrome / Edge，而不是依赖可能失效的系统默认关联。"""
+    roots = []
+    for key in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+        value = os.environ.get(key)
+        if value:
+            roots.append(Path(value))
+    # 少量常见的绝对兜底路径，处理环境变量缺失或被改写的情况。
+    roots.extend([
+        Path(r"C:\Program Files"),
+        Path(r"C:\Program Files (x86)"),
+    ])
+    out: list[Path] = []
+    for root in roots:
+        out.append(root / "Google" / "Chrome" / "Application" / "chrome.exe")
+    for root in roots:
+        out.append(root / "Microsoft" / "Edge" / "Application" / "msedge.exe")
+    # 去重并保持优先级
+    seen = set()
+    unique = []
+    for p in out:
+        key = str(p).lower()
+        if key not in seen:
+            seen.add(key)
+            unique.append(p)
+    return unique
+
+
+def open_app_browser() -> bool:
+    """用本机真实可用的浏览器打开本项目的本地页面。
+
+    本机从 pythonw 直接启动浏览器时，用户 AppData 下的浏览器数据目录
+    出现权限拒绝（Crashpad/settings.dat 0x5），默认关联的 SLBrowser 也不
+    显示窗口。因此优先用 Chrome 的 --app 模式打开一个独立窗口：使用可写的
+    专用 profile（仓库上级 .demo_state/browser_profile_chrome），并关闭
+    该受限进程的 Chromium sandbox（仅打开 127.0.0.1，且不读取用户日常
+    浏览器数据）。没有 Chrome/Edge 时才回退到 Shell.Application 或
+    webbrowser。
+    """
+    for exe in browser_candidates():
+        if not exe.exists() or exe.name.lower() not in ("chrome.exe", "msedge.exe"):
+            continue
+        profile = LOCAL_STATE / ("browser_profile_" + exe.stem.lower())
+        try:
+            profile.mkdir(parents=True, exist_ok=True)
+            cmd = [
+                str(exe),
+                f"--user-data-dir={profile}",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--no-sandbox",
+                "--disable-gpu",
+                "--disable-crash-reporter",
+                "--disable-breakpad",
+                f"--app={URL}",
+            ]
+            subprocess.Popen(
+                cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                creationflags=CREATE_NO_WINDOW,
+            )
+            log_launcher(f"open browser app window: {exe.name} profile={profile}")
+            return True
+        except Exception:
+            log_launcher(f"open browser app window failed {exe}:\n" + traceback.format_exc())
+
+    try:
+        # 后备1：通过 Shell.Application（ShellExecute）交给系统默认浏览器。
+        ps_cmd = (
+            "$shell = New-Object -ComObject Shell.Application; "
+            f"$shell.ShellExecute('{URL}', '', '', 'open', 1)"
+        )
+        subprocess.Popen(
+            ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps_cmd],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=CREATE_NO_WINDOW,
+        )
+        log_launcher("open browser via Shell.Application.ShellExecute (default browser)")
+        return True
+    except Exception:
+        log_launcher("explorer.exe browser open failed:\n" + traceback.format_exc())
+    # 后备2：Python webbrowser 默认分支。
+    try:
+        ok = webbrowser.open_new_tab(URL)
+        log_launcher(f"webbrowser fallback -> {ok}")
+        return bool(ok)
+    except Exception:
+        log_launcher("webbrowser fallback failed:\n" + traceback.format_exc())
+        return False
+
+
 class Launcher:
     """Tkinter 小窗口。状态：checking → starting → running → stopping → stopped/error。"""
 
@@ -347,12 +437,9 @@ class Launcher:
         self.btn_exit.config(state="normal")
         if open_browser and not self._opening_browser:
             self._opening_browser = True
-            try:
-                webbrowser.open_new_tab(URL)
-            except Exception:
-                log_launcher("webbrowser.open failed:\n" + traceback.format_exc())
-            finally:
-                self.win.after(1200, lambda: setattr(self, "_opening_browser", False))
+            if not open_app_browser():
+                self.detail_var.set("浏览器自动打开失败，请手动访问：" + URL)
+            self.win.after(1200, lambda: setattr(self, "_opening_browser", False))
 
     def _enter_stopped(self, message: str = "服务已停止。") -> None:
         self.state = "stopped"
@@ -383,10 +470,8 @@ class Launcher:
     # ---- actions ------------------------------------------------------
     def primary_action(self) -> None:
         if self.state == "running":
-            try:
-                webbrowser.open_new_tab(URL)
-            except Exception:
-                log_launcher("webbrowser.open failed:\n" + traceback.format_exc())
+            if not open_app_browser():
+                self.detail_var.set("浏览器自动打开失败，请手动访问：" + URL)
         elif self.state in ("stopped", "error"):
             self.start_async()
 
