@@ -40,6 +40,25 @@ python -m src.app                                   # 默认加载最终识别�
 
 > 核心模块 `src/data.py`、`src/models.py`、`src/train.py`、`src/tune.py`、`src/evaluate.py`、`src/app.py` 均已实现；三模型对比与 A2/A3/A4 四组消融均已完成（见 `docs/模型对比总表.md` 与 `results/消融实验.csv`）。各模块负责人与验收标准见文件头与任务清单。
 
+## 本地桌面启动
+
+本机桌面已创建快捷方式 `十二生肖识别.lnk`（实际位于 `D:\zhuomian\十二生肖识别.lnk`）。双击后：
+
+1. 自动检查本机 `127.0.0.1:7860` 上是否已有识别服务；
+2. 若没有，则在本地启动 `python -m src.app --port 7860`，加载默认的 ResNet50；
+3. 服务就绪后自动打开浏览器页面；
+4. 启动器窗口显示服务状态，可点击“打开识别页面 / 停止服务 / 退出”；**关闭启动器窗口会停止服务**。
+
+不通过快捷方式时，也可以在仓库根目录运行：
+
+```powershell
+.\.venv\Scripts\pythonw.exe scripts\demo_launcher.py   # 图形启动器
+.\.venv\Scripts\python.exe  scripts\demo_launcher.py --status
+.\.venv\Scripts\python.exe  scripts\demo_launcher.py --stop
+```
+
+启动器只监听本机回环地址 `127.0.0.1`，不需要公网部署；运行日志在仓库上级目录的 `.demo_state\`。`scripts\demo_launcher.py` 和 `assets\zodiac_launcher.ico` 可随仓库迁移，桌面快捷方式可在新机器上重新创建。
+
 ## 目录结构
 
 ```
@@ -53,6 +72,8 @@ python -m src.app                                   # 默认加载最终识别�
 │  ├─ evaluate.py           指标、混淆矩阵、曲线（已实现） ← E
 │  └─ app.py                Gradio 演示（已实现）  ← F
 ├─ scripts/check_env.py     环境体检
+├─ scripts/demo_launcher.py 本地桌面启动器（启动/停止/状态）
+├─ assets/zodiac_launcher.ico 桌面快捷方式图标
 ├─ docs/                    技术路线、口径、进度、报告大纲、答辩讲稿
 ├─ data/  models/  results/ 数据、权重、图表（默认不入库）
 └─ .github/workflows/ci.yml 每次 push 跑语法检查 + 配置校验

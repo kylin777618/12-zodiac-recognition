@@ -22,6 +22,7 @@ results/*.csv
 .torch/
 member_c_result/
 _ablation/
+gradio/
 
 # ---- 本地环境
 .env
