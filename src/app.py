@@ -5,6 +5,7 @@
     python -m src.app                                   # 最终识别模型 ResNet50
     python -m src.app --weight models/vgg16_best.pth    # 换模型现场对比
     python -m src.app --port 7861                       # 换端口（7860 被占用时）
+    python -m src.app --host 127.0.0.1                  # 只给本机访问（本地答辩更安全）
     python -m src.app --share                           # 生成公网链接（需联网，现场别开）
 
 要求（对齐答辩第 6 棒）：
@@ -87,6 +88,9 @@ def parse_args(argv=None):
     p.add_argument("--model", default=None, choices=MODEL_NAMES,
                    help="模型名；不填则读权重里存的 model 字段，再退回文件名推断")
     p.add_argument("--port", type=int, default=7860)
+    # 云平台（创空间 / 容器）里必须监听 0.0.0.0 才能被网关转发；本地演示可传 127.0.0.1
+    p.add_argument("--host", default=os.environ.get("GRADIO_SERVER_NAME", "0.0.0.0"),
+                   help="监听地址，默认 0.0.0.0（公网/容器可访问）")
     p.add_argument("--share", action="store_true",
                    help="生成公网链接（需要联网；现场演示不要加，断网会卡住）")
     p.add_argument("--device", default="auto", choices=("auto", "cpu", "cuda"))
@@ -287,9 +291,9 @@ def main(argv=None) -> int:
     demo = build_ui(predict_fn, model_name)
 
     print(f"[信息] 模型：{model_name} ｜ {note} ｜ 设备 {device}")
-    print(f"[信息] 浏览器打开 http://127.0.0.1:{args.port}")
+    print(f"[信息] 监听 {args.host}:{args.port}；本机浏览器打开 http://127.0.0.1:{args.port}")
     demo.launch(
-        server_name="127.0.0.1",
+        server_name=args.host,
         server_port=args.port,
         share=args.share,
         inbrowser=False,
